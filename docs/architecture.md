@@ -2,12 +2,12 @@
 |-----|------|------------|
 | NextJS-клиент (потом, ЛР3) | 3000 | Отображает интерфейс, отправляет HTTP-запросы |
 | ASP.NET Core | 5000 | Правила, ответы |
-| PostgreSQL | обычно 5432 | Хранит строки |
+| MS SQL Server | обычно 1433 | Хранит строки |
 
 ```text
-NextJS + Vite             ASP.NET Core              PostgreSQL
-localhost:3000  ───────► localhost:5000  ───────► обычно :5432
-                  HTTP                    запросы к БД
+    NextJS               ASP.NET Core            MS SQL Server
+localhost:3000  ───────► localhost:5000  ───────► обычно :1433
+                          HTTP                    запросы к БД
 
                   Архитектура web-ИС семестра
 ```
