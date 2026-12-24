@@ -3,7 +3,7 @@
 **Группа:** ТРИС-2-23  
 **Стек:** NextJS + ASP.NET Core + MS SQL Server
 
-## Запуск клиента (СКИД, Next.js)
+## Запуск клиента (СКИД, Vue)
 
 Нужен Node.js LTS.
 
@@ -11,7 +11,7 @@
 cd frontend
 npm install
 npm run dev
-Открыть http://localhost:3000
+Открыть http://localhost:5173
 ```
 
 ## Запуск сервера (СКИД, ASP.NET Core)
