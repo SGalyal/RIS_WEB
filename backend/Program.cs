@@ -55,6 +55,25 @@ namespace SKID2.Server
                 environment = env.EnvironmentName,
                 version = "ЛР7"
             }));
+
+            app.UseExceptionHandler(errorApp =>
+            {
+                errorApp.Run(async context =>
+                {
+                    var ex = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+                    var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+                    logger.LogError(ex, "Unhandled error: {Path}", context.Request.Path);
+                    context.Response.StatusCode = 500;
+                    context.Response.ContentType = "application/problem+json";
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        type = "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                        title = "Внутренняя ошибка сервера",
+                        status = 500
+                    });
+                });
+            });
+
             app.UseCors("Next");
             app.UseAuthentication();
             app.UseAuthorization();
