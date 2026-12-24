@@ -42,3 +42,10 @@ dotnet run
 СУБД: MS SQL Server. Файлы: `db/schema.sql`, `db/seed.sql`, `db/queries.sql`.
 Пароль пользователя БД — тот, что задали при установке, в файл не кладём.
 Запуск: SSMS → Query Tool → выполнить schema.sql, затем seed.sql, затем queries.sql.
+
+
+## Вход и роли (ЛР11)
+
+Аутентификация: JWT. Учебные учётки: manager/manager, deputy/deputy, employee/employee.
+Токен передаётся в заголовке `Authorization: Bearer <token>`.
+Матрица ролей: `docs/role-matrix.md`.
