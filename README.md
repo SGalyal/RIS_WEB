@@ -35,3 +35,10 @@ dotnet run
 
 Коллекция запросов: `docs/api-collection/contracts.postman_collection.json`.
 Данные хранятся в MS SQL Server (в отличие от учебного ЛР8, где они в памяти).
+
+
+## БД (ЛР9)
+
+СУБД: MS SQL Server. Файлы: `db/schema.sql`, `db/seed.sql`, `db/queries.sql`.
+Пароль пользователя БД — тот, что задали при установке, в файл не кладём.
+Запуск: SSMS → Query Tool → выполнить schema.sql, затем seed.sql, затем queries.sql.
