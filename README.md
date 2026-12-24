@@ -13,3 +13,11 @@ npm install
 npm run dev
 Открыть http://localhost:3000
 ```
+
+## Запуск сервера (СКИД, ASP.NET Core)
+``` bash
+cd backend
+dotnet restore
+dotnet run
+Сервер запустится на localhost:5000
+```
