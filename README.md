@@ -39,9 +39,9 @@ dotnet run
 
 ## БД (ЛР9)
 
-СУБД: MS SQL Server. Файлы: `db/schema.sql`, `db/seed.sql`, `db/queries.sql`.
-Пароль пользователя БД — тот, что задали при установке, в файл не кладём.
-Запуск: SSMS → Query Tool → выполнить schema.sql, затем seed.sql, затем queries.sql.
+СУБД: PostgreSQL. Файлы: `db/schema.sql`, `db/seed.sql`, `db/queries.sql`.
+Пароль БД — тот, что задали при установке, в файл не кладём.
+Запуск: `createdb course_tickets`, затем `psql -d course_tickets -f db/schema.sql`, `seed.sql`, `queries.sql`.
 
 
 ## Вход и роли (ЛР11)
