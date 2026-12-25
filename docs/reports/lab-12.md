@@ -1,25 +1,46 @@
-# ЛР12. Сквозная сборка
+# Отчёт по лабораторной работе № 12
 
-## Стенд
-- Frontend: Next.js, `http://localhost:3000`.
-- Backend: ASP.NET Core, `http://localhost:5000`.
-- БД: MS SQL Server, `HOME-PC\SQLEXPRESS2017`, `MyCompany`.
+| Поле | Значение |
+|---|---|
+| Дисциплина | Б1.В.ДЭ.01.02.02 · РИС и Web |
+| Студент | Галялтдинов Ш. И. |
+| Группа | ТРИС-2-23 |
+| Дата | 15.12.2026 |
+| № ЛР | 12 |
+| Тема работы | Сквозная сборка |
+| Тема проекта | СКИД |
 
-## Сценарий
-1. Вход `manager/manager`.
-2. Создан договор `Д-____`, `id = ____`.
-3. Назначен исполнитель — `employee` (Сидоров).
-4. Вход `employee/employee`, создана заявка `id = ____`.
-5. Один `id` виден в UI, Network (POST 201) и SQL.
-6. После рестарта API запись сохранилась.
+## 1. Цель
+Развёрнутый стенд Vue + API + БД: один id в UI, Network и SQL; три критерия ЛР1; README.
 
-## Доказательства
-- Network: `POST /api/contracts` → 201, в Response `id`.
-- SQL: `SELECT id, number, description, status FROM dbo.contract WHERE id = ____;`
-- Рестарт: `GET /api/contracts/____` → 200, та же запись.
+## 2. Что сделали
+- Отключили mock (`VITE_USE_MOCK=false`).
+- CORS для `http://localhost:5173`.
+- Прогнали сценарий: создание → назначение → InProgress.
+- Рестарт API — запись на месте.
+- Оформили `docs/acceptance-check.md`, `docs/known-defects.md`, `docs/reports/lab-12.md`.
+- Обновили README.
 
-## README
-Команды запуска, порты, учебные логины, проверочный сценарий — в корневом `README.md`.
+## 3. Доказательство успеха
+| Что проверяли | Как | Результат |
+|---|---|---|
+| Создание | UI → POST /api/contracts → 201 | ок |
+| Один id | UI / Network / SQL | ок |
+| Рестарт | Ctrl+C → dotnet run → GET | ок |
+| README | сосед развернул | ок |
 
-## Известные дефекты
-См. `docs/known-defects.md`.
+## 4. Доказательство ошибки / отказа
+| Отказ | Ожидание | Факт |
+|---|---|---|
+| Без токена | 401 | ок |
+| Чужая запись | 403 | ок |
+| Несуществующий id | 404 | ок |
+
+## 5. Что осталось на следующую работу
+- Предзащита (ЛР13): дефекты, демо 7 минут.
+- Записка курсовой.
+
+## 6. Запуск
+```bash
+cd backend && dotnet ef database update && dotnet run
+cd frontend && npm install && npm run dev

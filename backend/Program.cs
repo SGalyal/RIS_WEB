@@ -76,6 +76,11 @@ namespace SKID2.Server
                 });
             });
 
+            builder.Services.AddCors(o => o.AddPolicy("Next", p =>
+            p.WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()));
+
             app.UseCors("Next");
             app.UseAuthentication();
             app.UseAuthorization();

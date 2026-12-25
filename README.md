@@ -61,8 +61,6 @@ manager / manager
 deputy / deputy  
 employee / employee
 
-В БД хранятся hash-значения (PasswordHasher), открытые пароли — только для ввода.
-
 ## Сценарий
 
 1. Войти как `manager` (или `deputy`).
@@ -86,3 +84,21 @@ employee / employee
 - До рестарта: `id = ____`, `number = ____`.
 - После `Ctrl+C` и `dotnet run`: `GET /api/contracts/{id}` возвращает ту же запись.
 - SQL: `SELECT id, number, description, status FROM dbo.contract WHERE id = ____;` — строка на месте.
+
+
+
+# СКИД
+
+## Стек
+Vue 3 (Vite), ASP.NET Core (.NET 10), PostgreSQL (или MS SQL Server — по согласованию).
+
+## Подготовка
+1. Создать БД.
+2. `cd backend && dotnet ef database update`
+3. Строка подключения — через `user-secrets` / `.env` (не коммитить).
+4. `cd frontend && cp .env.example .env` → `VITE_API_BASE_URL=http://localhost:5000`, `VITE_USE_MOCK=false`.
+
+## Запуск
+```bash
+cd backend && dotnet run          # http://localhost:5000/swagger
+cd frontend && npm install && npm run dev   # http://localhost:5173
