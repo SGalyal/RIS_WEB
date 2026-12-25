@@ -106,10 +106,12 @@ namespace SKID2.Server.Data
             Employee? empManager = null, empDeputy = null, empEmployee = null;
             if (!await db.Employees.AnyAsync())
             {
+                var hasher = new PasswordHasher<Employee>();
+                
                 empManager = new Employee
                 {
                     Login = "manager",
-                    Password = "manager",
+                    Password = hasher.HashPassword(new Employee(), "manager"),
                     Role = UserRole.Manager,
                     FullName = "Иванов Иван Иванович",
                     LastName = "Иванов",
@@ -123,7 +125,7 @@ namespace SKID2.Server.Data
                 empDeputy = new Employee
                 {
                     Login = "deputy",
-                    Password = "deputy",
+                    Password = hasher.HashPassword(new Employee(), "deputy"),
                     Role = UserRole.Deputy,
                     FullName = "Петров Пётр Петрович",
                     LastName = "Петров",
@@ -137,7 +139,7 @@ namespace SKID2.Server.Data
                 empEmployee = new Employee
                 {
                     Login = "employee",
-                    Password = "employee",
+                    Password = hasher.HashPassword(new Employee(), "employee"),
                     Role = UserRole.Employee,
                     FullName = "Сидоров Сергей Сергеевич",
                     LastName = "Сидоров",

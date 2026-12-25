@@ -47,7 +47,7 @@ CREATE TABLE employee (
   full_name   text NOT NULL,
   position    text NOT NULL,
   login       text NOT NULL UNIQUE,
-  password    text NOT NULL,
+  password_hash text NOT NULL,
   role        text NOT NULL CHECK (role IN ('admin','manager','deputy','employee')),
   email       text NULL,
   phone       text NULL,

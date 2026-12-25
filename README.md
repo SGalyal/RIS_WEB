@@ -55,6 +55,14 @@ dotnet run
 
 Стенд: Next.js `http://localhost:3000`, ASP.NET Core `http://localhost:5000`, MS SQL Server (`SQLEXPRESS2017`, БД `MyCompany`).
 
+## Учебные логины
+
+manager / manager  
+deputy / deputy  
+employee / employee
+
+В БД хранятся hash-значения (PasswordHasher), открытые пароли — только для ввода.
+
 ## Сценарий
 
 1. Войти как `manager` (или `deputy`).

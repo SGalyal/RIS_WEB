@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SKID2.Server.Data;
@@ -17,6 +18,7 @@ namespace SKID2.Server.Controllers
     {
         private readonly AppDbContext _db;
         private readonly IConfiguration _config;
+        private readonly PasswordHasher<Employee> _hasher = new PasswordHasher<Employee>();
 
         public AuthController(AppDbContext db, IConfiguration config)
         {
@@ -35,7 +37,11 @@ namespace SKID2.Server.Controllers
         public async Task<IActionResult> Login([FromBody] LoginRequest req)
         {
             var user = await _db.Employees.FirstOrDefaultAsync(e => e.Login == req.Login);
-            if (user is null || user.Password != req.Password)
+            if (user is null)
+                return Unauthorized(new { message = "Неверный логин или пароль" });
+
+            var verify = _hasher.VerifyHashedPassword(user, user.Password, req.Password);
+            if (verify == PasswordVerificationResult.Failed)
                 return Unauthorized(new { message = "Неверный логин или пароль" });
 
             return Ok(new { token = BuildToken(user), user = ToDto(user) });
@@ -53,7 +59,7 @@ namespace SKID2.Server.Controllers
             var user = new Employee
             {
                 Login = req.Login,
-                Password = req.Password,
+                Password = _hasher.HashPassword(new Employee(), req.Password),
                 Role = UserRole.Employee,
                 Email = req.Email,
                 Phone = req.Phone,
