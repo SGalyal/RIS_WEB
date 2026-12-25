@@ -9,3 +9,6 @@ node_modules/
 appsettings.Development.json
 frontend/node_modules/
 frontend/dist
+
+backend/appsettings.Development.json
+**/.env

@@ -6,11 +6,5 @@
     "Key": "ВАШ_СЕКРЕТНЫЙ_КЛЮЧ_НЕ_КОРОЧЕ_32_СИМВОЛОВ",
     "Issuer": "SKID2.Server",
     "Audience": "SKID2.Client"
-  },
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
   }
 }
