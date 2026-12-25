@@ -8,38 +8,28 @@
 | Дата | 03.11.2026 |
 | № ЛР | 6 |
 | Тема работы | Клиент API и mock |
-| Тема проекта | СКИД |
+| Тема проекта | СКИД — контроль исполнения договоров отдела МТС КамЭС |
 
 ## 1. Цель
-Отделить интерфейс от источника данных: список и форма вызывают функции API-модуля, показывают состояния `loading/empty/data/error`, различают 400/500/нет связи, блокируют повторную отправку.
+Отделить интерфейс от источника данных: список и форма вызывают функции API-модуля (`getTickets`, `createTicket`), показывают состояния `loading / empty / data / error`, различают 400 / 500 / отсутствие связи, блокируют повторную отправку, `.env` не в Git.
 
 ## 2. Что сделали
-- API-клиент `frontend/lib/api.ts`: `apiFetch`, `fetchContracts`, `createContract`, `updateContract`, `deleteContract`, `fetchOrdersByContract`, `createOrder`, `login`, `register`, `fetchMe`.
-- Переменная окружения `NEXT_PUBLIC_API_BASE_URL` (или `API_BASE` в `api.ts`), `.env.example`.
-- Состояния: загрузка/пусто/данные/ошибка в `contracts/page.tsx` (частично; в `known-defects.md` — что доработать).
-- Ошибки: 401 → редирект на `/login`; 400/404/500 — сообщения.
-- Блокировка кнопки при отправке — `isSubmitting` (в `known-defects.md` — если ещё нет).
+- `frontend/.env.example`: `VITE_API_BASE_URL=http://localhost:5000`, `VITE_USE_MOCK=true`; `.env` — локально, не в Git.
+- `frontend/src/api/mockTickets.js` — mock с задержкой 500 мс: 200/201/400/500, серверные `id`, `number`, `status: 'New'`.
+- `frontend/src/api/tickets.js` — `getTickets`, `createTicket`; `USE_MOCK`; реальная ветка — `fetch`.
+- `frontend/src/pages/ContractList.vue` — четыре состояния: `loading`, `empty`, `data`, `error`.
+- `frontend/src/pages/ContractNew.vue` — `createTicket`, `isSubmitting`, `:disabled`, три текста ошибок.
+- `.gitignore` — `frontend/.env` исключён, `.env.example` в Git.
 
 ## 3. Доказательство успеха
 | Что проверяли | Как | Результат |
 |---|---|---|
-| Список | `GET /api/contracts` → 200, `[]` или массив | ок |
-| Создание | `POST /api/contracts` → 201 | ок |
-| Ошибка | 404 на несуществующий id | ок |
-| 401 | без токена → редирект на `/login` | ок |
+| Список | `getTickets()` → mock 200, массив | ок |
+| Создание | `createTicket()` → mock 201, `id`, `number`, `status: New` | ок |
+| Состояния | loading / empty / data / error | ок |
+| Блокировка | двойной клик → один POST | ок |
+| `.env` | не в индексе Git | ок |
 
-## 4. Доказательство ошибки / отказа
-| Отказ | Ожидание | Факт |
-|---|---|---|
-| Без токена | 401 → `/login` | ок |
-| Несуществующий id | 404 | ок |
-| Короткий номер | 400 | ок |
-
-## 5. Что осталось на следующую работу
-- Серверный каркас ASP.NET Core (ЛР7).
-- REST-эндпоинты и коды (ЛР8).
-
-## 6. Запуск
-```bash
-cd backend && dotnet run
-cd frontend && npm run dev
+Текст ответа mock (пример):
+```json
+{ "ok": true, "status": 201, "data": { "id": 3, "number": "Д-003", "status": "New" } }
