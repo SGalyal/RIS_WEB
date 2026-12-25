@@ -1,0 +1,31 @@
+{
+  "info": { "name": "SKID contracts", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    {
+      "name": "Create contract (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/contracts",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"number\": \"Д-003\", \"conclusionDate\": \"2026-04-01\", \"endDate\": \"2026-09-01\", \"type\": 1, \"status\": 1, \"supplierId\": 1, \"customerId\": 1, \"employeeId\": 3, \"totalCost\": 500000, \"penaltyCost\": 0, \"resourceAmount\": 1, \"paymentTerms\": \"Постоплата\", \"description\": \"Тестовый договор\", \"priority\": 1, \"resourceId\": 1, \"cargoId\": 1 }" }
+      }
+    },
+    {
+      "name": "List contracts (200)",
+      "request": { "method": "GET", "url": "http://localhost:5000/api/contracts" }
+    },
+    {
+      "name": "Get by id (404)",
+      "request": { "method": "GET", "url": "http://localhost:5000/api/contracts/999999" }
+    },
+    {
+      "name": "Patch status without assignee (409)",
+      "request": {
+        "method": "PATCH",
+        "url": "http://localhost:5000/api/contracts/1/status",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"status\": 2 }" }
+      }
+    }
+  ]
+}

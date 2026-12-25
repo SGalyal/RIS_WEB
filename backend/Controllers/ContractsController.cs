@@ -14,6 +14,9 @@ namespace SKID2.Server.Controllers
         private readonly AppDbContext _db;
         public ContractsController(AppDbContext db) => _db = db;
 
+        public record AssigneeRequest(long EmployeeId);
+        public record StatusRequest(int Status);
+
         public record ContractUpsertRequest(
             string Number,
             DateTime? ConclusionDate,
@@ -92,7 +95,7 @@ namespace SKID2.Server.Controllers
                 total = all.Count,
                 active = all.Count(c => c.Status is 1 or 2 or 3 or 4),
                 overdue = all.Count(c => c.EndDate.HasValue && c.EndDate < now
-                                         && c.Status != 5 && c.Status != 6),
+                                        && c.Status != 5 && c.Status != 6),
                 totalCost = all.Sum(c => c.TotalCost),
                 byStatus = Enumerable.Range(1, 6).Select(id => new
                 {
@@ -106,6 +109,13 @@ namespace SKID2.Server.Controllers
         [Authorize(Roles = "manager,deputy")]
         public async Task<IActionResult> Create([FromBody] ContractUpsertRequest req)
         {
+            if (string.IsNullOrWhiteSpace(req.Number) || req.Number.Trim().Length < 2 || req.Number.Trim().Length > 50)
+              return BadRequest(new { message = "Номер: от 2 до 50 символов" });
+
+            if (!string.IsNullOrWhiteSpace(req.Description) &&
+                (req.Description.Trim().Length < 10 || req.Description.Trim().Length > 500))
+                return BadRequest(new { message = "Описание: от 10 до 500 символов" });
+
             var contract = new Contract
             {
                 Number = req.Number,
@@ -137,6 +147,13 @@ namespace SKID2.Server.Controllers
         [Authorize(Roles = "manager,deputy")]
         public async Task<IActionResult> Update(long id, [FromBody] ContractUpsertRequest req)
         {
+            if (string.IsNullOrWhiteSpace(req.Number) || req.Number.Trim().Length < 2 || req.Number.Trim().Length > 50)
+              return BadRequest(new { message = "Номер: от 2 до 50 символов" });
+
+            if (!string.IsNullOrWhiteSpace(req.Description) &&
+                (req.Description.Trim().Length < 10 || req.Description.Trim().Length > 500))
+                return BadRequest(new { message = "Описание: от 10 до 500 символов" });
+
             var contract = await _db.Contracts.FindAsync(id);
             if (contract is null) return NotFound();
 
@@ -162,16 +179,39 @@ namespace SKID2.Server.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id:long}")]
+        [HttpPatch("{id:long}/assignee")]
         [Authorize(Roles = "manager,deputy")]
-        public async Task<IActionResult> Delete(long id)
+        public async Task<IActionResult> AssignEmployee(long id, [FromBody] AssigneeRequest req)
         {
             var contract = await _db.Contracts.FindAsync(id);
             if (contract is null) return NotFound();
 
-            _db.Contracts.Remove(contract);
+            var employee = await _db.Employees.FindAsync(req.EmployeeId);
+            if (employee is null) return BadRequest(new { message = "Сотрудник не найден" });
+
+            contract.EmployeeId = req.EmployeeId;
+            contract.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
-            return NoContent();
+            return Ok(new { id = contract.Id, employeeId = contract.EmployeeId });
+        }
+
+        [HttpPatch("{id:long}/status")]
+        [Authorize(Roles = "manager,deputy")]
+        public async Task<IActionResult> ChangeStatus(long id, [FromBody] StatusRequest req)
+        {
+            var contract = await _db.Contracts.FindAsync(id);
+            if (contract is null) return NotFound();
+
+            if (req.Status == 2 && contract.EmployeeId == 0)
+                return Conflict(new { message = "Нельзя перевести в работу без исполнителя" });
+
+            if (req.Status < 1 || req.Status > 6)
+                return BadRequest(new { message = "Недопустимый статус" });
+
+            contract.Status = req.Status;
+            contract.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            return Ok(new { id = contract.Id, status = contract.Status });
         }
 
         private static object ToDto(Contract c, bool includeDetails = false) => new

@@ -40,6 +40,8 @@ namespace SKID2.Server
                 .AllowAnyHeader()
                 .AllowAnyMethod()));
 
+            builder.Services.AddScoped<ContractService>();
+
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
@@ -78,6 +80,25 @@ namespace SKID2.Server
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();
+
+            app.UseExceptionHandler(errorApp =>
+            {
+                errorApp.Run(async context =>
+                {
+                    var ex = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+                    var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+                    logger.LogError(ex, "Unhandled error: {Path}", context.Request.Path);
+                    context.Response.StatusCode = 500;
+                    context.Response.ContentType = "application/problem+json";
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        type = "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                        title = "Внутренняя ошибка сервера",
+                        status = 500
+                    });
+                });
+            });
+
             app.Run();
         }
     }

@@ -46,3 +46,15 @@
 ```bash
 cd backend
 dotnet run   # http://localhost:5000
+
+
+## API
+Базовый URL: http://localhost:5000
+
+- `GET /api/contracts` — список (200, [] если пусто)
+- `POST /api/contracts` — создание (201)
+- `GET /api/contracts/{id}` — карточка (200/404)
+- `PATCH /api/contracts/{id}/assignee` — назначить исполнителя
+- `PATCH /api/contracts/{id}/status` — сменить статус (409, если в работу без исполнителя)
+
+Коллекция запросов: `docs/api-collection/contracts.postman_collection.json`.

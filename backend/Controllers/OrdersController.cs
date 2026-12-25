@@ -105,18 +105,7 @@ namespace SKID2.Server.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id:long}")]
-        [Authorize(Roles = "employee")]
-        public async Task<IActionResult> Delete(long id)
-        {
-            var order = await _db.Orders.Include(o => o.Contract).FirstOrDefaultAsync(o => o.Id == id);
-            if (order is null) return NotFound();
-            if (order.Contract!.EmployeeId != CurrentUserId) return Forbid();
-
-            _db.Orders.Remove(order);
-            await _db.SaveChangesAsync();
-            return NoContent();
-        }
+        
 
         private static object ToDto(Order o) => new
         {
